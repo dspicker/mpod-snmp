@@ -9,8 +9,9 @@ Controlling the Wiener MPOD via snmp to perform High-Voltage tests in the lab du
     ```bash
     sudo apt-get install snmp libsnmp-dev
     sudo apt-get install snmp-mibs-downloader
-    sudo download mibs
     sudo cp WIENER-CRATE-MIB.txt usr/share/snmp/mibs
+
+    #sudo download mibs
     ```
 
     To install snmp-mibs-downloader in debian, you need to add non-free sources
@@ -29,13 +30,13 @@ Controlling the Wiener MPOD via snmp to perform High-Voltage tests in the lab du
     ```bash
     git clone git@github.com:dspicker/mpod-snmp.git
     cd mpod-snmp
-    pipenv shell
     pipenv install
     ```
 
 ## How to use
 
-If you haven't just finished installing, first activate the pipenv with `pipenv shell`
+Either you activate the pipenv with `pipenv shell` or you precede every command
+with `pipenv run ...` .
 
 There are two main functionalities:
 
