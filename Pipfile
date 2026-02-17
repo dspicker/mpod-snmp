@@ -6,6 +6,8 @@ name = "pypi"
 [packages]
 pandas = "*"
 matplotlib = "*"
+pysnmp = "*"
+pysmi = "*"
 
 [dev-packages]
 

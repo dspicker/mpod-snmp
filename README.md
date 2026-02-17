@@ -9,7 +9,7 @@ Controlling the Wiener MPOD via snmp to perform High-Voltage tests in the lab du
     ```bash
     sudo apt-get install snmp libsnmp-dev
     sudo apt-get install snmp-mibs-downloader
-    sudo cp WIENER-CRATE-MIB.txt usr/share/snmp/mibs
+    sudo cp WIENER-CRATE-MIB.txt /usr/share/snmp/mibs
 
     #sudo download mibs
     ```

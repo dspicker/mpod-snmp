@@ -208,5 +208,5 @@ if __name__ == "__main__":
     #print(f"Index, {"Time".ljust(19)}, Channel, Voltage, Current nA\n")
     #get_values()
     #run_cont_measurement(150.0)
-    #run_u_i_measurement()
-    run_long_measurement()
+    run_u_i_measurement()
+    #run_long_measurement()

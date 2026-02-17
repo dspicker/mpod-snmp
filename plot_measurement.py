@@ -10,7 +10,7 @@ from matplotlib import pyplot as plt
 import matplotlib
 
 
-matplotlib.use('tkagg')
+#matplotlib.use('tkagg')
 
 
 def get_data_from_csv(_csv_path: str):
@@ -80,7 +80,7 @@ def plot_u_i(_csv_path: str):
     ax.set_xlim((1590.0, 2050.0))
     ax.set_ylim((-20.0, y_max+50))
     plt.show()
-
+    #plt.savefig("20250910.png")
 
 def plot_t_i(_csv_path: str):
     csv_data = get_data_from_csv(_csv_path)
