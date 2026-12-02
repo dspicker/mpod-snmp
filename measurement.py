@@ -113,8 +113,8 @@ def run_cont_measurement(duration: float = 3.0, interval: float = 2.0):
 
 
 def run_long_measurement():
-    hours = 24.0
-    interval = 15.0
+    hours = 0.5
+    interval = 5.0
 
     minutes = hours * 60.0
 
@@ -156,10 +156,11 @@ def _measure_u_i(stop: threading.Event):
         return
     check_csvfile(csv_fullpath)
 
-    meas_voltages = [1600.0, 1650.0, 1700.0, 1750.0, 1800.0, 1850.0, 1900.0, 1950.0, 1975.0,\
-                     2000.0, 2025.0]
+    meas_voltages = [1500.0, 1600.0, 1650.0, 1700.0, 1750.0, 1800.0, 1850.0, 1900.0, 1950.0,\
+                     1975.0, 2000.0, 2025.0]
     #meas_voltages = [100.0, 200.0, 300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0, \
     #                 1100.0, 1200.0, 1300.0, 1400.0, 1500.0, 1550.0, 1600.0, 1650.0, 1700.0]
+    #meas_voltages = [100.0, 250.0, 500.0, 750.0, 1000.0, 1250.0, 1500.0, 1750.0, 2000.0]
 
     print(f"Starting measurement  {time.strftime("%H:%M", time.localtime())} h")
     print(f"Output file: {csv_fullpath}")
@@ -200,6 +201,7 @@ def run_u_i_measurement():
     finally:
         measurement.join(1.0)
         my_netsnmp.set_output_switch( [0]*8 )
+        my_netsnmp.set_win_output_switch(0)
         my_netsnmp.set_voltages( [100.0]*8 )
         print("Exit.")
 
@@ -207,6 +209,6 @@ def run_u_i_measurement():
 if __name__ == "__main__":
     #print(f"Index, {"Time".ljust(19)}, Channel, Voltage, Current nA\n")
     #get_values()
-    #run_cont_measurement(150.0)
-    run_u_i_measurement()
-    #run_long_measurement()
+    #run_cont_measurement(30.0, 4.0)
+    #run_u_i_measurement()
+    run_long_measurement()

@@ -8,6 +8,7 @@ pandas = "*"
 matplotlib = "*"
 pysnmp = "*"
 pysmi = "*"
+scipy = "*"
 
 [dev-packages]
 

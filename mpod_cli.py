@@ -1,5 +1,4 @@
 import cmd
-import time
 import my_netsnmp
 from measurement import measure_once, get_csvheader
 
@@ -8,7 +7,7 @@ class mpodCli(cmd.Cmd):
     intro = "\033[0;30;107m Welcome to the MPOD command line interface.\033[0m \033[90m(Dennis Spicker, 2025)\033[0m"
 
     def emptyline(self):
-        pass
+        return False
 
     def do_quit(self, line):
         return True
@@ -17,7 +16,7 @@ class mpodCli(cmd.Cmd):
         my_netsnmp.set_mpod_basic_config()
         print("MPOD initialised")
     
-    def do_voltage(self, line: float = None):
+    def do_voltage(self, line = None):
         """Get / set nominal output voltage of all HV channels
 
         Args:
@@ -31,14 +30,14 @@ class mpodCli(cmd.Cmd):
         for i, v in enumerate(voltsget):
             print(f"Ch {i+1:02d}: {v:6.1f} V")
 
-    def do_win_voltage(self, line: float = None):
+    def do_win_voltage(self, line = None):
         if line:
             my_netsnmp.set_win_voltage(float(line))
 
         voltsget = my_netsnmp.get_win_voltage()
         print(f"Window: {voltsget[0]:6.1f} V")
 
-    def do_current_limit(self, line: float = None):
+    def do_current_limit(self, line = None):
         """Get / set nominal output current limit of all HV channels
 
         Args:
@@ -53,13 +52,13 @@ class mpodCli(cmd.Cmd):
         for i, v in enumerate(currentsget):
             print(f"Ch {i+1:02d}: {v:4.2f} uA")
 
-    def do_win_current_limit(self, line: float = None):
+    def do_win_current_limit(self, line = None):
         if line:
             my_netsnmp.set_win_current(float(line))
         currget= my_netsnmp.get_win_current()
         print(f"Window: {currget[0]:4.2f} uA")
 
-    def do_switch(self, line: str = None):
+    def do_switch(self, line: str = ""):
         """Switch on or off channels. All channels at once or single channel individually.
 
         Args:
@@ -82,7 +81,7 @@ class mpodCli(cmd.Cmd):
         for i, v in enumerate(switchget):
             print(f"Ch {i+1:02d}: {v:<6}")
 
-    def do_win_switch(self, line: str = None):
+    def do_win_switch(self, line: str = ""):
         #state = my_netsnmp.get_win_output_switch()[0]
         #voltage = my_netsnmp.get_win_voltage()[0]
         #current = my_netsnmp.get_win_current()[0]
@@ -123,7 +122,7 @@ class mpodCli(cmd.Cmd):
         print("Window reset and off.")
 
 
-    def do_measurement(self, line: str = None):
+    def do_measurement(self, line: str = ""):
         """Measure Currents and Voltages of all eight channels once.
 
         Args:

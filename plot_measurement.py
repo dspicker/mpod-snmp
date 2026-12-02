@@ -8,7 +8,7 @@ import matplotlib.ticker
 import pandas as pd
 from matplotlib import pyplot as plt
 import matplotlib
-
+import json
 
 #matplotlib.use('tkagg')
 
@@ -51,20 +51,21 @@ def plot_u_i(_csv_path: str):
     for i in range(8):
         data_ch = csv_data.loc[ (csv_data["Channel"] == i) ]
         #data_ch = csv_data.loc[ (csv_data["Channel"] == i) & (csv_data["calib Current"] > 0.0)]
-        ax.plot(data_ch["Voltage"], data_ch["Current nA"], 'o:', label=str(f"Ch {i}"))
+        ax.plot(data_ch["Voltage"], data_ch["Current nA"], 'o:', linewidth=0.7, label=str(f"Ch {i}"))
 
     # --- Plot Sum of all channels ---
-    df_sum = csv_data.copy()
-    #df_sum.loc[ (df_sum["Channel"] == 99), "Current nA" ] = df_sum.loc[ (df_sum["Channel"] == 99), "Current nA" ].abs()
-    #df_sum = df_sum[["Index","Current nA"]].groupby("Index").sum()
-    df_sum = df_sum.loc[ (df_sum["Channel"] != 99) & (df_sum["Current nA"] >= 0.0) ][["Index","Current nA"]].groupby("Index").sum()
-    df_sum["Anode Voltage"] = data_ch["Voltage"].values
-    ax.plot(df_sum["Anode Voltage"], df_sum["Current nA"].abs(), '.', label=str("Sum Ch 0-7"))
+    #df_sum = csv_data.copy()
+    ##df_sum.loc[ (df_sum["Channel"] == 99), "Current nA" ] = df_sum.loc[ (df_sum["Channel"] == 99), "Current nA" ].abs()
+    ##df_sum = df_sum[["Index","Current nA"]].groupby("Index").sum()
+    #df_sum = df_sum.loc[ (df_sum["Channel"] != 99) & (df_sum["Current nA"] >= 0.0) ][["Index","Current nA"]].groupby("Index").sum()
+    #df_sum["Anode Voltage"] = data_ch["Voltage"].values
+    #ax.plot(df_sum["Anode Voltage"], df_sum["Current nA"].abs(), '.', label=str("Sum Ch 0-7"))
 
     # --- Plot window current with corresponding anode voltage ---
     data_win = csv_data.loc[ (csv_data["Channel"] == 99) ]
     data_win["Anode Voltage"] = data_ch["Voltage"].values
     ax.plot(data_win["Anode Voltage"], data_win["Current nA"].abs(), 'x:', label=str("Window (neg.)"))
+    #ax.plot(data_win["Voltage"].abs(),data_win["Current nA"].abs(), 'x:', label=str("Window (neg.)"))
 
     # --- Make it look nice ---
     ax.set_title('HV Test')
@@ -72,13 +73,14 @@ def plot_u_i(_csv_path: str):
     ax.set_ylabel('Current / nA')
     ax.grid(True)
     ax.grid(visible=True, which="minor", axis="y", linestyle=":", alpha=0.5)
-    ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(200.0))
-    ax.yaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator())
+    #ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(200.0))
+    #ax.yaxis.set_minor_locator(matplotlib.ticker.AutoMinorLocator())
     #plt.yscale("log")
     ax.legend()
     y_max = csv_data["Current nA"].max()
-    ax.set_xlim((1590.0, 2050.0))
-    ax.set_ylim((-20.0, y_max+50))
+    #ax.set_xlim((1590.0, 2050.0))
+    #ax.set_ylim((-20.0, y_max+50))
+    fig.tight_layout()
     plt.show()
     #plt.savefig("20250910.png")
 
@@ -171,6 +173,35 @@ def compare_channels():
     print(data2)
     print(diff)
 
+def apply_calibration(_csv_path: str, calib_json: str):
+    csv_data = get_data_from_csv(_csv_path)
+    data_grouped_chan = csv_data.groupby("Channel")
+
+    with open(calib_json, "r", encoding="utf-8") as json_in:
+        calib_result = json.load(json_in)
+    print("done loading json")
+
+    fig, ax = plt.subplots(figsize=(10,6))
+
+    for channel in calib_result.keys() :
+        chan_data = data_grouped_chan.get_group(int(channel)).copy()
+        m, b = calib_result[channel]
+        #print(m, b)
+        chan_data["calib current nA"] = chan_data["Current nA"] - (m * chan_data["Voltage"] + b)
+        #print(chan_data)
+
+        ax.plot(chan_data["Voltage"], chan_data["calib current nA"], "s-", linewidth=0.7 , label=f"Ch. {channel}")
+        #ax.plot(chan_data["Voltage"], chan_data["Current nA"], "x:", linewidth=0.7, color=ax.lines[-1].get_color() )
+
+
+    ax.grid(True)
+    ax.set_title("HV-Test BP1-006 (calibration attempt) ")
+    ax.set_xlabel('Voltage / V')
+    ax.set_ylabel('Current / nA')
+    ax.set_ylim(-2.5)
+    ax.legend()
+    plt.show()
+    return csv_data
 
 
 if __name__ == "__main__":
@@ -185,6 +216,8 @@ if __name__ == "__main__":
     if not csv_filename:
         sys.exit()
     csv_path = os.getcwd() + "/" + csv_filename
+
+    #data_calibrated = apply_calibration(csv_path, "calib_iseg.json")
     
     plot_u_i(csv_path)
     #plot_t_i(csv_path)
@@ -192,6 +225,7 @@ if __name__ == "__main__":
     #channelnum = int( sys.argv[1] )
     #compare_channel(channelnum)
     #compare_channels()
+
 
     #csv_filename = "/home/dspicker/mpod_control/chamber3_hv.csv"
     #csv_data = pd.read_csv(csv_filename, header=0, parse_dates=[1], date_format="%Y-%m-%d %H:%M:%S")
